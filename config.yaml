@@ -1,0 +1,68 @@
+# ---------------------------------------------------------------------------
+# HK + KR Sentiment Price-Prediction Agent - configuration
+# Every ticker, source, actor and model knob lives here (no code edits needed).
+# ---------------------------------------------------------------------------
+
+lookback_days: 10          # social + news window required by the task
+news_history_days: 60      # extra Exa news history used to train the model
+price_history: "2y"        # daily bars pulled from Yahoo Finance
+
+exchanges:
+  HKEX:
+    name: "Hong Kong Stock Exchange (Hang Seng)"
+    timezone: "Asia/Hong_Kong"
+    close_local: "16:00"
+    currency: "HKD"
+    social_sources: [moomoo, telegram]     # 2 different sources from the task list
+    telegram_channels: [jin10data, zaobaosg, cls_telegraph, hket_news, jin10]
+    tickers:
+      - {symbol: "0700.HK", name: "Tencent Holdings",  moomoo: "00700-HK", keywords: ["腾讯", "騰訊", "Tencent"]}
+      - {symbol: "9988.HK", name: "Alibaba Group",     moomoo: "09988-HK", keywords: ["阿里巴巴", "阿里", "Alibaba"]}
+      - {symbol: "3690.HK", name: "Meituan",           moomoo: "03690-HK", keywords: ["美团", "美團", "Meituan"]}
+      - {symbol: "1810.HK", name: "Xiaomi",            moomoo: "01810-HK", keywords: ["小米", "Xiaomi"]}
+      - {symbol: "0005.HK", name: "HSBC Holdings",     moomoo: "00005-HK", keywords: ["汇丰", "匯豐", "HSBC"]}
+
+  KRX:
+    name: "Korea Exchange (KOSPI)"
+    timezone: "Asia/Seoul"
+    close_local: "15:30"
+    currency: "KRW"
+    social_sources: [naver, telegram]      # 2 different sources from the task list
+    telegram_channels: [corevalue, Yeouido_Lab, sejongdata2013, hanaresearch, bornlupin, darthacking, FastStockNews]
+    tickers:
+      - {symbol: "005930.KS", name: "Samsung Electronics", naver: "005930", keywords: ["삼성전자", "Samsung Electronics"]}
+      - {symbol: "000660.KS", name: "SK hynix",            naver: "000660", keywords: ["하이닉스", "SK hynix"]}
+      - {symbol: "035420.KS", name: "NAVER",               naver: "035420", keywords: ["네이버", "NAVER"]}
+      - {symbol: "005380.KS", name: "Hyundai Motor",       naver: "005380", keywords: ["현대차", "Hyundai Motor"]}
+      - {symbol: "035720.KS", name: "Kakao",               naver: "035720", keywords: ["카카오", "Kakao"]}
+
+apify:
+  # Public, Apify-maintained generic actors -> nothing private to share, fully reproducible.
+  actors:
+    telegram: "apify/cheerio-scraper"     # t.me/s/<channel>?q=<keyword> public web previews
+    naver:    "apify/cheerio-scraper"     # Naver Finance 종목토론실 JSON feed
+    moomoo:   "apify/puppeteer-scraper"   # Futu/Moomoo community (JS-rendered)
+  telegram_max_pages: 10     # "load older" pages per channel+keyword
+  naver_max_pages: 120       # 100 posts/page; caps the busiest boards (Samsung) at ~1 week, keeps runs ~5 min
+  moomoo_scrolls: 20
+  timeout_secs: 900
+
+exa:
+  results_per_ticker: 25
+  search_type: "auto"
+
+sentiment:
+  # "auto" = Claude if ANTHROPIC_API_KEY is set, else the built-in multilingual lexicon
+  engine: "auto"
+  model: "claude-opus-5-5"
+  batch_size: 40
+  news_weight: 0.4          # blend: 60% crowd, 40% news
+
+model:
+  eval_days: 60             # walk-forward out-of-sample window
+  min_train_days: 120
+  ridge_alphas: [0.1, 1, 10, 100, 1000]
+
+risk:
+  account_risk_pct: 1.0     # % of equity risked per trade for position sizing
+  atr_stop_mult: 0.5        # stop = level -/+ 0.5 ATR

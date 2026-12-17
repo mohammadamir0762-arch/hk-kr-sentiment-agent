@@ -1,0 +1,11 @@
+anthropic>=2.22
+apify-client>=3.6
+exa-py>=2.30
+numpy>=2.0
+pandas>=2.2
+plotly>=6.0
+python-dotenv>=1.0
+PyYAML>=6.0
+scikit-learn>=1.5
+yfinance>=0.2.50
+pytest>=8.0

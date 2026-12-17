@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+.playwright-mcp/
+data/raw/
+data/cache/
+output/*.csv
+output/signals.json
+!output/sample/
+.DS_Store
+docs/SUBMISSION_EMAIL.md
+.vscode/
